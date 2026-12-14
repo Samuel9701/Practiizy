@@ -33,16 +33,16 @@
 
         <!-- PANTALLA DE LOGIN -->
         <div id="loginSection" class="login-box card card-custom p-4 bg-white">
-            <h3 class="text-center text-primary mb-3 font-weight-bold">Iniciar Sesión</h3>
+            <h3 class="text-center text-primary mb-3 fw-bold">Iniciar Sesión</h3>
             <p class="text-muted text-center small mb-4">Ingrese sus credenciales de PractiIZY</p>
-            
+
             <form id="formLogin">
                 <div class="mb-3">
-                    <label class="form-label font-weight-bold">Correo Electrónico</label>
+                    <label class="form-label fw-bold">Correo Electrónico</label>
                     <input type="email" id="loginCorreo" class="form-control" placeholder="ejemplo@ibero.edu.co" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label font-weight-bold">Contraseña</label>
+                    <label class="form-label fw-bold">Contraseña</label>
                     <input type="password" id="loginPass" class="form-control" value="123456" required>
                 </div>
                 <button type="submit" class="btn btn-primary w-100 fw-bold py-2">Ingresar a la Plataforma</button>
@@ -52,6 +52,7 @@
             <div class="small text-muted">
                 <strong>Cuentas de prueba rápidas:</strong><br>
                 👨‍🎓 <code>oscar.jaimes@ibero.edu.co</code> (Estudiante)<br>
+                👨‍🎓 <code>samuel.bejarano@ibero.edu.co</code> (Estudiante)<br>
                 👨‍💼 <code>supervisor@empresa.com</code> (Supervisor)<br>
                 👩‍🏫 <code>ana.mosquera@ibero.edu.co</code> (Tutor Académico)<br>
                 🔑 Contraseña para todas: <code>123456</code>
@@ -60,6 +61,75 @@
 
         <!-- PANEL DASHBOARD PRINCIPAL -->
         <div id="dashboardSection" class="d-none">
+
+            <!-- RESUMEN DE PROGRESO DE 160 HORAS -->
+            <div id="seccionProgreso" class="card card-custom p-4 bg-white mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                    <div>
+                        <h5 class="m-0 text-primary">Progreso de Horas de Práctica (Meta: 160 hrs)</h5>
+                        <small id="subtituloAlumno" class="text-muted"></small>
+                    </div>
+                    <div id="selectorEstudianteWrap" class="d-none flex-wrap align-items-center gap-2">
+                        <label for="filtroEstadoEstudiante" class="small fw-bold m-0">Estado:</label>
+                        <select id="filtroEstadoEstudiante" class="form-select form-select-sm" style="min-width: 195px;" onchange="aplicarFiltroEstudiantes()">
+                            <option value="todos">Todos los estudiantes</option>
+                            <option value="pendientes">Pendientes por horas (&lt; 160 hrs)</option>
+                            <option value="completados">Completaron 160 hrs</option>
+                        </select>
+
+                        <label for="selectEstudiante" class="small fw-bold m-0">Alumno:</label>
+                        <select id="selectEstudiante" class="form-select form-select-sm" style="min-width: 240px;" onchange="seleccionarAlumno(this.value)">
+                            <option value="">Seleccione un estudiante</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row text-center g-3 my-1">
+                    <div class="col-md-3">
+                        <div class="p-2 rounded bg-light">
+                            <div class="small text-muted">Aprobadas (Tutor + Supervisor)</div>
+                            <div id="progAprobadas" class="fs-5 fw-bold text-success">0 hrs</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-2 rounded bg-light">
+                            <div class="small text-muted">Pendientes</div>
+                            <div id="progPendientes" class="fs-5 fw-bold text-warning">0 hrs</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-2 rounded bg-light">
+                            <div class="small text-muted">Rechazadas</div>
+                            <div id="progRechazadas" class="fs-5 fw-bold text-danger">0 hrs</div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="p-2 rounded bg-light">
+                            <div class="small text-muted">Restantes para 160 hrs</div>
+                            <div id="progRestantes" class="fs-5 fw-bold text-primary">160 hrs</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="progress mt-3 position-relative" style="height: 24px; background-color: #e9ecef;">
+                    <div id="barraProgreso" class="progress-bar bg-success" role="progressbar" style="width: 0%;"></div>
+                    <span id="textoProgreso" class="position-absolute w-100 h-100 d-flex align-items-center justify-content-center small fw-bold text-dark">
+                        0% (0/160 hrs)
+                    </span>
+                </div>
+
+                <div id="bannerCertificado" class="alert alert-success mt-3 mb-0 d-none">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                        <div>
+                            <strong>🏅 Práctica Certificada (Meta de 160 horas cumplida)</strong>
+                            <div class="small mt-1" id="detalleCertificado"></div>
+                        </div>
+                        <button type="button" class="btn btn-sm btn-outline-success" onclick="abrirConstanciaPDF()">
+                            Imprimir / Guardar Constancia PDF
+                        </button>
+                    </div>
+                </div>
+            </div>
 
             <!-- FORMULARIO REGISTRO BITÁCORA (SOLO ESTUDIANTES) -->
             <div id="seccionFormularioBitacora" class="card card-custom p-4 bg-white mb-4 d-none">
@@ -71,7 +141,7 @@
                     </div>
                     <div class="col-md-2">
                         <label class="form-label">Horas Realizadas</label>
-                        <input type="number" class="form-control" id="horasBitacora" min="1" max="12" required>
+                        <input type="number" class="form-control" id="horasBitacora" min="0.5" max="24" step="0.5" required>
                     </div>
                     <div class="col-md-5">
                         <label class="form-label">Descripción Detallada</label>
@@ -99,7 +169,7 @@
                                 <th>Horas</th>
                                 <th>Descripción de la Actividad</th>
                                 <th>Estado</th>
-                                <th class="text-center">Acción de Validación</th>
+                                <th>Seguimiento / Acción</th>
                             </tr>
                         </thead>
                         <tbody id="tablaBitacoras"></tbody>
@@ -112,63 +182,90 @@
     </div>
 
     <script>
-        let usuarioActual = null;
+        let sesionActual = null; // { token, expiraEn, usuario }
+        let listaEstudiantes = [];
+        let alumnoSeleccionadoId = '';
+        let ultimoProgresoConsultado = null;
+        let nombreAlumnoConsultado = '';
+
+        function headersAuth() {
+            return {
+                'Content-Type': 'application/json',
+                ...(sesionActual?.token ? { 'Authorization': `Bearer ${sesionActual.token}` } : {})
+            };
+        }
 
         // Login Submit
         document.getElementById('formLogin').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const correo = document.getElementById('loginCorreo').value;
+            const email = document.getElementById('loginCorreo').value;
             const password = document.getElementById('loginPass').value;
 
             try {
-                const res = await fetch('/api/login', {
+                const res = await fetch('/api/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ correo, password })
+                    body: JSON.stringify({ email, password })
                 });
 
                 const data = await res.json();
                 if (res.ok) {
-                    usuarioActual = data.usuario;
-                    mostrarDashboard();
+                    sesionActual = data;
+                    alumnoSeleccionadoId = '';
+                    await mostrarDashboard();
                 } else {
-                    alert(data.mensaje);
+                    alert(data.error || 'No se pudo iniciar sesión.');
                 }
             } catch (err) {
                 alert('Error al conectar con el servidor.');
             }
         });
 
-        function mostrarDashboard() {
+        async function mostrarDashboard() {
+            const usuario = sesionActual.usuario;
             document.getElementById('loginSection').classList.add('d-none');
             document.getElementById('dashboardSection').classList.remove('d-none');
-            
+
             const userInfo = document.getElementById('userInfo');
             userInfo.classList.remove('d-none');
             userInfo.classList.add('d-flex');
 
-            document.getElementById('userName').innerText = usuarioActual.nombre;
+            document.getElementById('userName').innerText = usuario.nombre;
             const badgeRol = document.getElementById('userRol');
-            badgeRol.innerText = usuarioActual.rol;
-            badgeRol.className = `badge badge-${usuarioActual.rol.toLowerCase()}`;
+            badgeRol.innerText = usuario.rol;
+            badgeRol.className = `badge badge-${usuario.rol.toLowerCase()}`;
 
-            // Control de vistas según ROL
             const formSeccion = document.getElementById('seccionFormularioBitacora');
             const mensajeRestriccion = document.getElementById('mensajeRestriccion');
+            const selectorWrap = document.getElementById('selectorEstudianteWrap');
 
-            if (usuarioActual.rol === 'Estudiante') {
+            if (usuario.rol === 'Estudiante') {
                 formSeccion.classList.remove('d-none');
-                mensajeRestriccion.innerText = 'Modo Estudiante: Puede registrar actividades. La aprobación requiere validación del Supervisor.';
+                selectorWrap.classList.add('d-none');
+                selectorWrap.classList.remove('d-flex');
+                mensajeRestriccion.innerText = 'Modo Estudiante: Registra bitácoras. Requiere validación de Supervisor y Tutor.';
             } else {
                 formSeccion.classList.add('d-none');
-                mensajeRestriccion.innerText = `Modo ${usuarioActual.rol}: Facultado para revisar y aprobar/rechazar bitácoras.`;
+                selectorWrap.classList.remove('d-none');
+                selectorWrap.classList.add('d-flex');
+                mensajeRestriccion.innerText = `Modo ${usuario.rol}: Validación tripartita (Supervisor -> Tutor).`;
             }
 
-            cargarBitacoras();
+            await cargarEstudiantes();
+            await cargarDashboard();
         }
 
-        function logout() {
-            usuarioActual = null;
+        async function logout() {
+            if (sesionActual?.token) {
+                await fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: headersAuth()
+                }).catch(() => {});
+            }
+            sesionActual = null;
+            alumnoSeleccionadoId = '';
+            ultimoProgresoConsultado = null;
+            nombreAlumnoConsultado = '';
             document.getElementById('loginSection').classList.remove('d-none');
             document.getElementById('dashboardSection').classList.add('d-none');
             document.getElementById('userInfo').classList.add('d-none');
@@ -176,93 +273,600 @@
             document.getElementById('formLogin').reset();
         }
 
-        async function cargarBitacoras() {
-            let url = '/api/bitacoras';
-            if (usuarioActual.rol === 'Estudiante') {
-                url += `?estudianteId=${usuarioActual.id}`;
+        async function cargarDashboard() {
+            await Promise.all([cargarBitacoras(), cargarProgreso()]);
+        }
+
+        async function cargarEstudiantes() {
+            const usuario = sesionActual.usuario;
+            if (usuario.rol === 'Estudiante') {
+                alumnoSeleccionadoId = String(usuario.id);
+                return;
             }
 
-            const res = await fetch(url);
+            const res = await fetch('/api/estudiantes', { headers: headersAuth() });
+            if (!res.ok) return;
+
+            listaEstudiantes = await res.json();
+            await aplicarFiltroEstudiantes(false);
+        }
+
+        async function aplicarFiltroEstudiantes(recargar = true) {
+            const filtroEl = document.getElementById('filtroEstadoEstudiante');
+            const select = document.getElementById('selectEstudiante');
+            if (!select) return;
+
+            const filtro = filtroEl ? filtroEl.value : 'todos';
+            const valorPrevio = alumnoSeleccionadoId || select.value;
+
+            const filtrados = listaEstudiantes.filter((est) => {
+                const hrs = Number(est.horasAprobadas ?? est.horas_aprobadas ?? est.aprobadas ?? 0);
+                const req = Number(est.horasRequeridas ?? est.horas_requeridas ?? 160);
+                const completado = Boolean(est.cumplido) || hrs >= req;
+                if (filtro === 'pendientes') return !completado;
+                if (filtro === 'completados') return completado;
+                return true;
+            });
+
+            select.innerHTML = '';
+
+            if (filtrados.length === 0) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = filtro === 'completados'
+                    ? 'Ningún estudiante ha completado 160 hrs'
+                    : 'No hay estudiantes pendientes por horas';
+                select.appendChild(opt);
+                alumnoSeleccionadoId = '';
+
+                document.getElementById('subtituloAlumno').innerText = 'Sin estudiantes en esta categoría';
+                document.getElementById('progAprobadas').innerText = '0 hrs';
+                document.getElementById('progPendientes').innerText = '0 hrs';
+                document.getElementById('progRechazadas').innerText = '0 hrs';
+                document.getElementById('progRestantes').innerText = '160 hrs';
+                document.getElementById('barraProgreso').style.width = '0%';
+                document.getElementById('textoProgreso').innerText = '0% (0/160 hrs)';
+                document.getElementById('bannerCertificado')?.classList.add('d-none');
+                document.getElementById('tablaBitacoras').innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-3">
+                            No hay estudiantes que coincidan con el filtro seleccionado.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            filtrados.forEach((est) => {
+                const opt = document.createElement('option');
+                opt.value = String(est.id);
+                const hrs = Number(est.horasAprobadas ?? est.horas_aprobadas ?? est.aprobadas ?? 0);
+                const req = Number(est.horasRequeridas ?? est.horas_requeridas ?? 160);
+                const etiqueta = hrs >= req ? '✓ 160/160 hrs' : `${hrs}/${req} hrs`;
+                opt.textContent = `${est.nombre} (${etiqueta})`;
+                select.appendChild(opt);
+            });
+
+            if (valorPrevio && filtrados.some((e) => String(e.id) === String(valorPrevio))) {
+                select.value = String(valorPrevio);
+                alumnoSeleccionadoId = String(valorPrevio);
+            } else {
+                select.value = String(filtrados[0].id);
+                alumnoSeleccionadoId = String(filtrados[0].id);
+            }
+
+            if (recargar) {
+                await cargarDashboard();
+            }
+        }
+
+        async function seleccionarAlumno(id) {
+            alumnoSeleccionadoId = id;
+            await cargarDashboard();
+        }
+
+        async function seleccionarAlumno(id) {
+            alumnoSeleccionadoId = id;
+            await cargarDashboard();
+        }
+
+        async function cargarProgreso() {
+            const usuario = sesionActual.usuario;
+            let targetId = usuario.id;
+
+            if (usuario.rol !== 'Estudiante') {
+                const select = document.getElementById('selectEstudiante');
+                targetId = alumnoSeleccionadoId || (select ? select.value : '') || listaEstudiantes[0]?.id;
+                if (!targetId) return;
+            }
+
+            const url = `/api/progreso?estudianteId=${encodeURIComponent(targetId)}`;
+            const res = await fetch(url, { headers: headersAuth() });
+            if (!res.ok) return;
+
+            const p = await res.json();
+            const estEncontrado = listaEstudiantes.find((e) => String(e.id) === String(targetId));
+            const nombreAlumno = usuario.rol === 'Estudiante'
+                ? usuario.nombre
+                : (estEncontrado?.nombre || `Estudiante #${targetId}`);
+
+            document.getElementById('subtituloAlumno').innerText = `Consultando progreso de: ${nombreAlumno}`;
+            document.getElementById('progAprobadas').innerText = `${p.horasAprobadas} hrs`;
+            document.getElementById('progPendientes').innerText = `${p.horasPendientes} hrs`;
+            document.getElementById('progRechazadas').innerText = `${p.horasRechazadas} hrs`;
+            document.getElementById('progRestantes').innerText = `${p.horasRestantes} hrs`;
+
+            const barra = document.getElementById('barraProgreso');
+            const texto = document.getElementById('textoProgreso');
+            barra.style.width = `${p.porcentaje}%`;
+            texto.innerText = `${p.porcentaje}% (${p.horasAprobadas}/${p.horasRequeridas} hrs)`;
+
+            const banner = document.getElementById('bannerCertificado');
+            const detalle = document.getElementById('detalleCertificado');
+
+            if (banner && detalle) {
+                const estaCertificado = Boolean(p.certificacion?.certificado) || (Number(p.horasAprobadas) >= Number(p.horasRequeridas || 160));
+                if (estaCertificado) {
+                    const codigo = p.certificacion?.codigoVerificacion || `PRAC-160-EST-${targetId}`;
+                    const fechaFmt = p.certificacion?.emitidoEn
+                        ? new Date(p.certificacion.emitidoEn).toLocaleDateString('es-CO')
+                        : new Date().toLocaleDateString('es-CO');
+
+                    detalle.innerText = `Código de verificación: ${codigo} · Emitido el ${fechaFmt} · Horas aprobadas: ${p.horasAprobadas}/${p.horasRequeridas} hrs.`;
+                    banner.classList.remove('d-none');
+                } else {
+                    banner.classList.add('d-none');
+                    detalle.innerText = '';
+                }
+            }
+
+            nombreAlumnoConsultado = nombreAlumno;
+            ultimoProgresoConsultado = p;
+        }
+
+        function estiloEstado(estado) {
+            if (estado === 'Aprobado') return 'bg-success';
+            if (estado === 'Rechazado') return 'bg-danger';
+            if (estado === 'Validado por Supervisor' || estado === 'Pendiente de Tutor') return 'bg-info text-dark';
+            return 'bg-warning text-dark';
+        }
+
+        async function cargarBitacoras() {
+            const usuario = sesionActual.usuario;
+            let url = '/api/bitacoras';
+
+            if (usuario.rol !== 'Estudiante') {
+                const select = document.getElementById('selectEstudiante');
+                const targetId = alumnoSeleccionadoId || (select ? select.value : '');
+                if (targetId) {
+                    url += `?estudianteId=${encodeURIComponent(targetId)}`;
+                }
+            }
+
+            const res = await fetch(url, { headers: headersAuth() });
+            if (res.status === 401) {
+                await logout();
+                return;
+            }
+            if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                console.error('Error al cargar bitácoras:', errData.error || res.status);
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-danger py-3">
+                            No se pudieron cargar las bitácoras (${errData.error || `Error ${res.status}`}).
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+
             const bitacoras = await res.json();
             const tbody = document.getElementById('tablaBitacoras');
             tbody.innerHTML = '';
 
+            if (!Array.isArray(bitacoras) || bitacoras.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-3">
+                            No hay bitácoras registradas para este estudiante.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
             bitacoras.forEach(b => {
-                let badgeEstado = 'bg-warning text-dark';
-                if (b.estado === 'Aprobado') badgeEstado = 'bg-success';
-                if (b.estado === 'Rechazado') badgeEstado = 'bg-danger';
+                const estSup = b.estadoSupervisor ?? b.estado_supervisor ?? 'Pendiente';
+                const estTut = b.estadoTutor ?? b.estado_tutor ?? 'Pendiente';
+                const estGen = b.estadoGeneral ?? b.estado_general ?? b.estado ?? 'Pendiente';
+                const obsSup = b.observacionSupervisor ?? b.observacion_supervisor ?? '';
+                const obsTut = b.observacionTutor ?? b.observacion_tutor ?? '';
+                const fecSup = b.fechaRevisionSupervisor ?? b.fecha_revision_supervisor ?? '';
+                const fecTut = b.fechaRevisionTutor ?? b.fecha_revision_tutor ?? '';
+                const nombreEst = b.estudianteNombre ?? b.estudiante_nombre ?? `ID ${b.estudianteId ?? b.estudiante_id}`;
 
-                let botonesAccion = '<span class="text-muted small">Sin permisos</span>';
+                const estadoVisible = usuario.rol === 'Estudiante'
+                    ? (b.etiquetaEstudiante || estGen)
+                    : estGen;
 
-                // Solo Supervisor y Tutor pueden Aprobar / Rechazar
-                if (usuarioActual.rol === 'Supervisor' || usuarioActual.rol === 'Tutor') {
-                    if (b.estado === 'Pendiente') {
+                let botonesAccion = '';
+
+                if (usuario.rol === 'Supervisor') {
+                    if (estSup === 'Pendiente' && estGen !== 'Rechazado') {
                         botonesAccion = `
-                            <button class="btn btn-sm btn-success me-1" onclick="cambiarEstado(${b.id}, 'aprobar')">✓ Aprobar</button>
-                            <button class="btn btn-sm btn-outline-danger" onclick="cambiarEstado(${b.id}, 'rechazar')">✗ Rechazar</button>
+                            <div class="mb-1">
+                                <button class="btn btn-sm btn-success me-1" onclick="revisarBitacora(${b.id}, 'Aprobado')">✓ Aprobar</button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="revisarBitacora(${b.id}, 'Rechazado')">✗ Rechazar</button>
+                            </div>
                         `;
-                    } else {
-                        botonesAccion = `<span class="badge bg-light text-dark border">Procesado</span>`;
                     }
-                } else if (usuarioActual.rol === 'Estudiante') {
-                    botonesAccion = b.estado === 'Pendiente' ? '<span class="text-muted small">En revisión</span>' : '<span class="text-success fw-bold">✓ Validado</span>';
+                } else if (usuario.rol === 'Tutor') {
+                    if (estSup === 'Aprobado' && estTut === 'Pendiente' && estGen !== 'Rechazado') {
+                        botonesAccion = `
+                            <div class="mb-1">
+                                <button class="btn btn-sm btn-success me-1" onclick="revisarBitacora(${b.id}, 'Aprobado')">✓ Validar Tutor</button>
+                                <button class="btn btn-sm btn-outline-danger" onclick="revisarBitacora(${b.id}, 'Rechazado')">✗ Rechazar</button>
+                            </div>
+                        `;
+                    } else if (estSup === 'Pendiente' && estGen !== 'Rechazado') {
+                        botonesAccion = `<div class="mb-1"><span class="badge bg-warning text-dark">Esperando aprobación del Supervisor</span></div>`;
+                    }
                 }
+
+                const detalleFechas = [
+                    fecSup ? `Sup (${estSup}): ${formatearFechaRevision(fecSup)}` : `Sup: ${estSup}`,
+                    fecTut ? `Tutor (${estTut}): ${formatearFechaRevision(fecTut)}` : `Tutor: ${estTut}`
+                ].join(' · ');
+
+                const comentariosHtml = [
+                    obsSup ? `<div class="text-danger small mt-1"><strong>Comentario Supervisor:</strong> ${obsSup}</div>` : '',
+                    obsTut ? `<div class="text-danger small mt-1"><strong>Comentario Tutor:</strong> ${obsTut}</div>` : ''
+                ].join('');
+
+                const columnaAccion = `
+                    ${botonesAccion}
+                    <div class="small text-muted">${detalleFechas}</div>
+                    ${comentariosHtml}
+                `;
 
                 tbody.innerHTML += `
                     <tr>
                         <td><strong>#${b.id}</strong></td>
-                        <td>${b.estudianteNombre}</td>
+                        <td>${nombreEst}</td>
                         <td>${b.fecha}</td>
                         <td><span class="badge bg-light text-dark border">${b.horas} hrs</span></td>
                         <td>${b.descripcion}</td>
-                        <td><span class="badge ${badgeEstado}">${b.estado}</span></td>
-                        <td class="text-center">${botonesAccion}</td>
+                        <td><span class="badge ${estiloEstado(estadoVisible)}">${estadoVisible}</span></td>
+                        <td>${columnaAccion}</td>
                     </tr>
                 `;
             });
         }
 
-        // Enviar nueva bitácora (Estudiante)
+        // Enviar nueva bitácora (el servidor toma estudianteId y rol desde el token)
         document.getElementById('formBitacora').addEventListener('submit', async (e) => {
             e.preventDefault();
             const body = {
-                estudianteId: usuarioActual.id,
-                estudianteNombre: usuarioActual.nombre,
                 fecha: document.getElementById('fechaBitacora').value,
                 horas: document.getElementById('horasBitacora').value,
-                descripcion: document.getElementById('descBitacora').value,
-                rol: usuarioActual.rol
+                descripcion: document.getElementById('descBitacora').value
             };
 
             const res = await fetch('/api/bitacoras', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: headersAuth(),
                 body: JSON.stringify(body)
             });
 
             if (res.ok) {
                 e.target.reset();
-                cargarBitacoras();
+                await cargarDashboard();
             } else {
                 const data = await res.json();
-                alert(data.mensaje);
+                alert(data.error || 'Error al guardar bitácora.');
             }
         });
 
-        // Cambiar estado (Supervisor / Tutor)
-        async function cambiarEstado(id, accion) {
-            const res = await fetch(`/api/bitacoras/${id}/estado`, {
-                method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ accion, rol: usuarioActual.rol })
+        function formatearFechaRevision(iso) {
+            if (!iso) return '';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return iso;
+            return d.toLocaleString('es-CO', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        async function revisarBitacora(id, decision) {
+            let observacion = '';
+
+            if (decision === 'Rechazado') {
+                const motivo = prompt('Ingresa el comentario o motivo del rechazo (obligatorio):');
+                if (motivo === null) return; // Canceló el rechazo
+                observacion = motivo.trim();
+                if (!observacion) {
+                    alert('Debes escribir un comentario para rechazar la bitácora.');
+                    return;
+                }
+            }
+
+            const res = await fetch(`/api/bitacoras/${id}/revisar`, {
+                method: 'PATCH',
+                headers: headersAuth(),
+                body: JSON.stringify({ decision, observacion })
             });
 
+            const data = await res.json();
             if (res.ok) {
-                cargarBitacoras();
+                await cargarEstudiantes();
+                await cargarDashboard();
             } else {
-                const data = await res.json();
-                alert(data.mensaje);
+                alert(data.error || 'No se pudo actualizar la bitácora.');
             }
+        }
+
+        function abrirConstanciaPDF() {
+            if (!ultimoProgresoConsultado) {
+                alert('Primero consulta el progreso del estudiante.');
+                return;
+            }
+
+            const p = ultimoProgresoConsultado;
+            const estaCertificado = Boolean(p.certificacion?.certificado) || (Number(p.horasAprobadas) >= Number(p.horasRequeridas || 160));
+            if (!estaCertificado) {
+                alert('La constancia solo se habilita al completar las 160 horas aprobadas.');
+                return;
+            }
+
+            const estudianteNombre = nombreAlumnoConsultado || 'Estudiante';
+            const estudianteCorreo = sesionActual?.usuario?.rol === 'Estudiante'
+                ? sesionActual.usuario.email
+                : (listaEstudiantes.find((e) => e.nombre === estudianteNombre)?.email || 'Registro institucional PractiIZY');
+
+            const codigo = p.certificacion?.codigoVerificacion || `PRAC-160-${p.estudianteId || 'VER'}`;
+            const fechaEmision = p.certificacion?.emitidoEn
+                ? new Date(p.certificacion.emitidoEn).toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' })
+                : new Date().toLocaleDateString('es-CO', { year: 'numeric', month: 'long', day: 'numeric' });
+
+            const ventana = window.open('', '_blank', 'width=850,height=950');
+            if (!ventana) {
+                alert('Permite las ventanas emergentes en tu navegador para generar la constancia PDF.');
+                return;
+            }
+
+            ventana.document.write(`
+                <!DOCTYPE html>
+                <html lang="es">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>Constancia de Práctica - ${estudianteNombre}</title>
+                    <style>
+                        @page { size: A4; margin: 22mm; }
+                        body {
+                            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+                            color: #1f2937;
+                            background: #f3f4f6;
+                            margin: 0;
+                            padding: 24px;
+                        }
+                        .hoja {
+                            max-width: 760px;
+                            margin: 0 auto;
+                            background: #ffffff;
+                            border: 1px solid #d1d5db;
+                            border-top: 6px solid #1e3a8a;
+                            border-radius: 8px;
+                            padding: 40px 48px;
+                            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+                        }
+                        .encabezado {
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: flex-start;
+                            border-bottom: 1px solid #e5e7eb;
+                            padding-bottom: 18px;
+                            margin-bottom: 28px;
+                        }
+                        .marca {
+                            font-size: 20px;
+                            font-weight: 700;
+                            color: #1e3a8a;
+                        }
+                        .submarca {
+                            font-size: 12px;
+                            color: #6b7280;
+                            margin-top: 4px;
+                        }
+                        .meta-doc {
+                            text-align: right;
+                            font-size: 12px;
+                            color: #4b5563;
+                            line-height: 1.5;
+                        }
+                        h1 {
+                            text-align: center;
+                            font-size: 20px;
+                            letter-spacing: 0.6px;
+                            text-transform: uppercase;
+                            color: #111827;
+                            margin: 10px 0 26px;
+                        }
+                        .cuerpo {
+                            font-size: 14.5px;
+                            line-height: 1.75;
+                            text-align: justify;
+                            margin-bottom: 24px;
+                        }
+                        .resumen-box {
+                            background: #f9fafb;
+                            border: 1px solid #e5e7eb;
+                            border-radius: 6px;
+                            padding: 16px 20px;
+                            margin: 22px 0 30px;
+                            font-size: 13.5px;
+                        }
+                        .resumen-grid {
+                            display: grid;
+                            grid-template-columns: repeat(3, 1fr);
+                            gap: 12px;
+                            margin-top: 10px;
+                        }
+                        .dato-item strong {
+                            display: block;
+                            font-size: 11.5px;
+                            text-transform: uppercase;
+                            color: #6b7280;
+                        }
+                        .dato-item span {
+                            font-size: 15px;
+                            font-weight: 700;
+                            color: #111827;
+                        }
+                        .firmas {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 48px;
+                            margin-top: 64px;
+                            padding-top: 12px;
+                        }
+                        .firma-bloque {
+                            text-align: center;
+                        }
+                        .linea-firma {
+                            border-top: 1.5px solid #374151;
+                            margin-bottom: 8px;
+                            height: 36px;
+                        }
+                        .firma-nombre {
+                            font-weight: 700;
+                            font-size: 13.5px;
+                            color: #111827;
+                        }
+                        .firma-rol {
+                            font-size: 12px;
+                            color: #6b7280;
+                        }
+                        .pie {
+                            margin-top: 36px;
+                            padding-top: 14px;
+                            border-top: 1px dashed #d1d5db;
+                            font-size: 11.5px;
+                            color: #6b7280;
+                            text-align: center;
+                        }
+                        .acciones-barra {
+                            max-width: 760px;
+                            margin: 0 auto 16px;
+                            display: flex;
+                            justify-content: flex-end;
+                            gap: 10px;
+                        }
+                        .btn-pdf {
+                            background: #1e3a8a;
+                            color: #fff;
+                            border: none;
+                            padding: 9px 16px;
+                            border-radius: 6px;
+                            font-size: 13.5px;
+                            font-weight: 600;
+                            cursor: pointer;
+                        }
+                        .btn-cerrar {
+                            background: #e5e7eb;
+                            color: #1f2937;
+                            border: none;
+                            padding: 9px 14px;
+                            border-radius: 6px;
+                            font-size: 13.5px;
+                            cursor: pointer;
+                        }
+                        @media print {
+                            body { background: #ffffff; padding: 0; }
+                            .acciones-barra { display: none; }
+                            .hoja { border: none; box-shadow: none; padding: 0; max-width: 100%; }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="acciones-barra">
+                        <button class="btn-cerrar" onclick="window.close()">Cerrar</button>
+                        <button class="btn-pdf" onclick="window.print()">Guardar como PDF / Imprimir</button>
+                    </div>
+
+                    <div class="hoja">
+                        <div class="encabezado">
+                            <div>
+                                <div class="marca">PractiIZY</div>
+                                <div class="submarca">Sistema de Seguimiento y Validación de Prácticas</div>
+                            </div>
+                            <div class="meta-doc">
+                                <div><strong>Código:</strong> ${codigo}</div>
+                                <div><strong>Fecha de emisión:</strong> ${fechaEmision}</div>
+                                <div><strong>Estado:</strong> CERTIFICADO</div>
+                            </div>
+                        </div>
+
+                        <h1>Constancia de Cumplimiento de Práctica</h1>
+
+                        <p class="cuerpo">
+                            La plataforma de gestión académica y de prácticas <strong>PractiIZY</strong>
+                            <strong>hace constar que</strong> el(la) estudiante <strong>${estudianteNombre}</strong>
+                            (correo institucional: <em>${estudianteCorreo}</em>) completó satisfactoriamente el total de
+                            <strong>${p.horasAprobadas} horas</strong> de práctica sobre una meta requerida de
+                            <strong>${p.horasRequeridas} horas</strong> (${p.porcentaje}% de avance), habiendo sido cada
+                            bitácora registrada validada secuencialmente por el <strong>Supervisor</strong> y el
+                            <strong>Instructor / Tutor Académico</strong>.
+                        </p>
+
+                        <p class="cuerpo">
+                            En consecuencia, se deja constancia del cumplimiento integral de las horas de práctica exigidas
+                            conforme a los criterios de trazabilidad y aprobación registrados en el sistema.
+                        </p>
+
+                        <div class="resumen-box">
+                            <strong>Resumen de Validación Registrado en PractiIZY</strong>
+                            <div class="resumen-grid">
+                                <div class="dato-item">
+                                    <strong>Horas Aprobadas</strong>
+                                    <span>${p.horasAprobadas} / ${p.horasRequeridas} hrs</span>
+                                </div>
+                                <div class="dato-item">
+                                    <strong>Horas Pendientes</strong>
+                                    <span>${p.horasPendientes} hrs</span>
+                                </div>
+                                <div class="dato-item">
+                                    <strong>Horas Rechazadas</strong>
+                                    <span>${p.horasRechazadas} hrs</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="firmas">
+                            <div class="firma-bloque">
+                                <div class="linea-firma"></div>
+                                <div class="firma-nombre">${estudianteNombre}</div>
+                                <div class="firma-rol">Firma del Estudiante</div>
+                            </div>
+                            <div class="firma-bloque">
+                                <div class="linea-firma"></div>
+                                <div class="firma-nombre">Instructor / Tutor Académico</div>
+                                <div class="firma-rol">Firma del Instructor / Validador</div>
+                            </div>
+                        </div>
+
+                        <div class="pie">
+                            Documento generado desde PractiIZY · Código de verificación: <strong>${codigo}</strong>
+                        </div>
+                    </div>
+                </body>
+                </html>
+            `);
+            ventana.document.close();
         }
     </script>
 </body>

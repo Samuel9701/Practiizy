@@ -1,89 +1,120 @@
-const express = require('express');
-const path = require('path');
-const { Estudiante, Supervisor, Tutor } = require('./models/Usuario');
-const Bitacora = require('./models/Bitacora');
+import path from 'node:path';
+import express from 'express';
+import { DatabaseManager } from './db/DatabaseManager.js';
+import { AuthService } from './services/AuthService.js';
+import { BitacoraService } from './services/BitacoraService.js';
+import { crearMiddlewareAuth } from './middleware/authMiddleware.js';
 
 const app = express();
-const PORT = process.env.PORT || 3000;
-
 app.use(express.json());
-app.use(express.static(path.join(__dirname, '../public')));
+app.use(express.static(path.resolve(process.cwd(), 'public')));
 
-// Base de datos simulada en memoria con objetos instanciados
-const usuarios = [
-    new Estudiante(1, 'Oscar Mauricio Jaimes', 'oscar.jaimes@ibero.edu.co', '123456', 'Ingeniería de Software', 160),
-    new Estudiante(2, 'Samuel Gabriel Bejarano', 'samuel.bejarano@ibero.edu.co', '123456', 'Ingeniería de Software', 160),
-    new Supervisor(3, 'Carlos Rodríguez (Tech Solutions)', 'supervisor@empresa.com', '123456', 'Tech Solutions S.A.S'),
-    new Tutor(4, 'Dra. Ana Mosquera', 'ana.mosquera@ibero.edu.co', '123456', 'Facultad de Ingeniería')
-];
+const dbManager = new DatabaseManager();
+dbManager.seedUsuariosDemo();
 
-const bitacoras = [
-    new Bitacora(101, 1, 'Oscar Mauricio Jaimes', '2026-11-01', 5, 'Desarrollo de prototipo funcional y backend Express'),
-    new Bitacora(102, 1, 'Oscar Mauricio Jaimes', '2026-11-02', 4, 'Modelado POO de clases de usuarios y bitácoras'),
-    new Bitacora(103, 2, 'Samuel Gabriel Bejarano', '2026-11-03', 6, 'Diseño de interfaz responsiva y control de autenticación')
-];
+const authService = new AuthService(dbManager.connection);
+const bitacoraService = new BitacoraService(dbManager.connection, 160);
+const { exigirSesion, exigirRol } = crearMiddlewareAuth(authService);
 
-// Endpoint de Autenticación / Login
-app.post('/api/login', (req, res) => {
-    const { correo, password } = req.body;
-    const usuario = usuarios.find(u => u.correo === correo && u.validarPassword(password));
+app.post('/api/auth/login', (req, res) => {
+  const { email, password } = req.body || {};
+  const sesion = authService.login(email, password);
+  if (!sesion) return res.status(401).json({ error: 'Credenciales inválidas.' });
+  return res.json(sesion);
+});
 
-    if (!usuario) {
-        return res.status(401).json({ mensaje: 'Credenciales inválidas. Verifique correo o contraseña.' });
-    }
+app.post('/api/auth/logout', exigirSesion, (req, res) => {
+  const token = req.headers.authorization.slice(7).trim();
+  authService.logout(token);
+  return res.status(204).send();
+});
 
-    res.json({
-        mensaje: 'Inicio de sesión exitoso',
-        usuario: usuario.obtenerPerfil()
+app.get('/api/bitacoras', exigirSesion, (req, res) => {
+  try {
+    const estudianteId = req.query.estudianteId ? Number(req.query.estudianteId) : null;
+    const lista = bitacoraService.listar(req.usuario, estudianteId);
+    return res.json(lista.map((b) => (typeof b.toJSON === 'function' ? b.toJSON() : b)));
+  } catch (err) {
+    console.error('Error en GET /api/bitacoras:', err);
+    return res.status(500).json({ error: err.message || 'Error interno al obtener bitácoras.' });
+  }
+});
+
+app.post('/api/bitacoras', exigirSesion, exigirRol('Estudiante'), (req, res) => {
+  try {
+    const creada = bitacoraService.crear(req.usuario, req.body);
+    const json = typeof creada.toJSON === 'function' ? creada.toJSON() : { ...creada };
+    const etiqueta = typeof creada.obtenerEtiquetaEstudiante === 'function'
+      ? creada.obtenerEtiquetaEstudiante()
+      : (creada.etiquetaEstudiante || json.estadoGeneral || 'Pendiente');
+
+    return res.status(201).json({
+      ...json,
+      etiquetaEstudiante: etiqueta
     });
+  } catch (err) {
+    console.error('Error en POST /api/bitacoras:', err);
+    return res.status(400).json({ error: err.message || 'No se pudo crear la bitácora.' });
+  }
 });
 
-// Endpoint para obtener bitácoras según rol
-app.get('/api/bitacoras', (req, res) => {
-    const { estudianteId } = req.query;
-    if (estudianteId) {
-        const filtradas = bitacoras.filter(b => b.estudianteId === Number(estudianteId));
-        return res.json(filtradas);
-    }
-    res.json(bitacoras);
+app.patch('/api/bitacoras/:id/revisar', exigirSesion, exigirRol('Supervisor', 'Tutor'), (req, res) => {
+  try {
+    const { decision, observacion } = req.body || {};
+    const actualizada = bitacoraService.revisar(req.usuario, req.params.id, decision, observacion);
+    if (!actualizada) return res.status(404).json({ error: 'Bitácora no encontrada.' });
+
+    const data = typeof actualizada.toJSON === 'function' ? actualizada.toJSON() : { ...actualizada };
+    const etiqueta = typeof actualizada.obtenerEtiquetaEstudiante === 'function'
+      ? actualizada.obtenerEtiquetaEstudiante()
+      : (actualizada.etiquetaEstudiante || data.estadoGeneral || 'Pendiente');
+
+    return res.json({
+      ...data,
+      etiquetaEstudiante: etiqueta
+    });
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
 });
 
-// Endpoint para crear bitácora (Solo Estudiantes)
-app.post('/api/bitacoras', (req, res) => {
-    const { estudianteId, estudianteNombre, fecha, horas, descripcion, rol } = req.body;
-
-    if (rol !== 'Estudiante') {
-        return res.status(403).json({ mensaje: 'Acceso denegado. Solo los estudiantes pueden registrar bitácoras.' });
-    }
-
-    const nuevaBitacora = new Bitacora(Date.now(), estudianteId, estudianteNombre, fecha, Number(horas), descripcion);
-    bitacoras.push(nuevaBitacora);
-    res.status(201).json({ mensaje: 'Bitácora registrada exitosamente', bitacora: nuevaBitacora });
+app.get('/api/progreso', exigirSesion, (req, res) => {
+  try {
+    const estudianteId = req.usuario.esEstudiante() ? req.usuario.id : req.query.estudianteId;
+    const resumen = bitacoraService.progreso(req.usuario, estudianteId);
+    return res.json(resumen);
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
 });
 
-// Endpoint para aprobar/rechazar bitácora (Solo Supervisores o Tutores)
-app.put('/api/bitacoras/:id/estado', (req, res) => {
-    const { id } = req.params;
-    const { accion, rol } = req.body; // accion: 'aprobar' o 'rechazar'
+app.get('/api/estudiantes', exigirSesion, exigirRol('Supervisor', 'Tutor'), (req, res) => {
+  try {
+    const rows = dbManager.connection
+      .prepare("SELECT id, nombre, email FROM usuarios WHERE rol = 'Estudiante' ORDER BY nombre ASC")
+      .all();
 
-    if (rol !== 'Supervisor' && rol !== 'Tutor') {
-        return res.status(403).json({ mensaje: 'Acceso denegado. Solo Supervisores o Tutores pueden aprobar bitácoras.' });
-    }
+    const estudiantes = rows.map((est) => {
+      const prog = bitacoraService.progreso(req.usuario, est.id);
+      const horasAprobadas = Number(prog.horasAprobadas ?? 0);
+      const horasRequeridas = Number(prog.horasRequeridas ?? 160);
 
-    const bitacora = bitacoras.find(b => b.id === Number(id));
-    if (!bitacora) {
-        return res.status(404).json({ mensaje: 'Bitácora no encontrada' });
-    }
+      return {
+        ...est,
+        horasAprobadas,
+        horasRequeridas,
+        cumplido: Boolean(prog.cumplido) || horasAprobadas >= horasRequeridas
+      };
+    });
 
-    if (accion === 'aprobar') {
-        bitacora.aprobar();
-    } else {
-        bitacora.rechazar();
-    }
-
-    res.json({ mensaje: `Bitácora ${bitacora.estado.toLowerCase()} exitosamente`, bitacora });
+    return res.json(estudiantes);
+  } catch (err) {
+    console.error('Error en GET /api/estudiantes:', err);
+    return res.status(500).json({ error: err.message || 'Error al cargar estudiantes.' });
+  }
 });
 
+const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-    console.log(`Servidor PractiIZY corriendo con Login y Roles en http://localhost:${PORT}`);
+  console.log(`PractiIZY corriendo en http://localhost:${PORT}`);
 });
